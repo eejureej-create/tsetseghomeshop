@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="mn" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<title>Цэцэг хоум шоп - Увс | Онлайн захиалга</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0 0 90px 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f8f6;
+    color: #1e293b;
+  }
+  .header {
+    background: #2f6f5e;
+    color: #ffffff;
+    padding: 16px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header h1 { margin: 0; font-size: 20px; }
+  .header p { margin: 4px 0 0 0; font-size: 13px; color: #e3f2ed; line-height: 1.45; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  .banner {
+    background: #eef7f3;
+    border: 1px solid #b7dfd0;
+    color: #1e4d3f;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+  .search {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 15px;
+    border: 1px solid #c3d8cf;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    background: #ffffff;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: #ffffff;
+    border: 1px solid #dce8e2;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .img-box {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    background: #e6efeb;
+    overflow: hidden;
+  }
+  .img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(24, 58, 49, 0.65);
+    color: #ffffff;
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  .prev-btn { left: 8px; }
+  .next-btn { right: 8px; }
+  .card-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .title { font-weight: bold; font-size: 15px; margin-bottom: 4px; }
+  .desc { font-size: 12px; color: #5f746c; margin-bottom: 6px; line-height: 1.35; }
+  .stock-txt {
+    font-size: 12px;
+    font-weight: bold;
+    color: #256352;
+    margin-bottom: 8px;
+  }
+  .stock-out {
+    color: #b91c1c;
+  }
+  select.variant {
+    width: 100%;
+    padding: 7px;
+    font-size: 13px;
+    border: 1px solid #c3d8cf;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    background: #f7fbf9;
+  }
+  .bottom-row {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px solid #edf4f0;
+  }
+  .price { font-weight: bold; color: #256352; font-size: 15px; }
+  .add-btn {
+    background: #2f6f5e;
+    color: #ffffff;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+  }
+  .add-btn:hover { background: #24574a; }
+  .add-btn:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+  }
+  .cart-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #18362e;
+    color: #ffffff;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+  }
+  .cart-open {
+    background: #3b8c74;
+    color: #ffffff;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .cart-open:hover { background: #2f735f; }
+  .modal-bg {
+    display: none;
+    position: fixed;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 500px;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #dce8e2;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .close-x { background: none; border: none; font-size: 22px; cursor: pointer; }
+  .cart-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #edf4f0;
+    gap: 8px;
+  }
+  .qty-box button { width: 26px; height: 26px; cursor: pointer; }
+  .field { margin-top: 10px; }
+  .field label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #c3d8cf;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  .totals {
+    background: #f4f8f6;
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .totals div { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .totals .grand {
+    font-weight: bold;
+    color: #256352;
+    border-top: 1px solid #c3d8cf;
+    padding-top: 6px;
+    margin-bottom: 0;
+  }
+  .btn-green {
+    width: 100%;
+    background: #2f6f5e;
+    color: #ffffff;
+    border: none;
+    padding: 11px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+  .btn-blue {
+    width: 100%;
+    background: #2b6cb0;
+    color: #ffffff;
+    border: none;
+    padding: 11px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Цэцэг хоум шоп - Увс</h1>
+  <p>Шөнийн зах (Бриллиант дэлгүүрийн эсрэг талд) • Утас: 90558805 • Онлайн захиалга</p>
+</div>
+
+<div class="wrap">
+  <div class="banner">
+    <b>Улаангом хот доторх хүргэлт:</b><br>
+    • А бүс: 3,000₮ (30,000₮-с дээш ҮНЭГҮЙ)<br>
+    • Б бүс: 8,000₮ (80,000₮-с дээш ҮНЭГҮЙ)<br>
+    <b>Хүргэлтийн цаг:</b> 14:00 цагаас өмнөх захиалгыг тухайн өдөртөө хүргэнэ. 14:00 цагаас хойшхи захиалга маргааш өдөр нь хүргэгдэнэ.
+  </div>
+
+  <input type="text" id="qInput" class="search" placeholder="Барааны нэрээр хайх..." onkeyup="drawList()">
+
+  <div class="grid" id="listGrid"></div>
+</div>
+
+<div class="cart-bar">
+  <div>Сагсанд: <b id="cCount">0</b> ш | Нийт: <b id="cSum">0₮</b></div>
+  <button class="cart-open" onclick="openCart()">Сагс харах</button>
+</div>
+
+<div class="modal-bg" id="cartModal">
+  <div class="modal-card">
+    <div class="modal-top">
+      <b>Таны захиалга</b>
+      <button class="close-x" onclick="closeCart()">×</button>
+    </div>
+
+    <div id="cartList"></div>
+
+    <div class="field">
+      <label>Хүргэлтийн бүс:</label>
+      <select id="zSelect" onchange="calcTotals()">
+        <option value="pickup">Дэлгүүрээс өөрөө очиж авна (0₮)</option>
+        <option value="A">А бүс (3,000₮ | 30,000₮+ үнэгүй)</option>
+        <option value="B">Б бүс (8,000₮ | 80,000₮+ үнэгүй)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Утасны дугаар:</label>
+      <input type="text" id="pInput" placeholder="Жишээ: 9911XXXX">
+    </div>
+
+    <div class="field">
+      <label>Хүргүүлэх хаяг:</label>
+      <textarea id="aInput" rows="2" placeholder="Байр, тоот, гудамж..."></textarea>
+    </div>
+
+    <div class="totals">
+      <div><span>Барааны дүн:</span><span id="tGoods">0₮</span></div>
+      <div><span>Хүргэлт:</span><span id="tDeliv">0₮</span></div>
+      <div class="grand"><span>Нийт төлөх:</span><span id="tGrand">0₮</span></div>
+    </div>
+
+    <button class="btn-green" onclick="copyOrder()">Захиалгын мэдээлэл хуулах</button>
+    <button class="btn-blue" onclick="goMessenger()">Messenger-ээр илгээх</button>
+  </div>
+</div>
+
+<script>
+window.onerror = function(msg, src, line) {
+  var grid = document.getElementById("listGrid");
+  if (grid && !grid.innerHTML.trim()) {
+    grid.innerHTML = '<div style="padding:12px;background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;border-radius:8px;">Алдаа гарлаа: ' + msg + ' (мөр ' + line + ')</div>';
+  }
+};
+
+var ITEMS = [
+  { id: 1, name: "1. 00 цаас (15 ширхэгтэй)", desc: "15 ширхэгтэй нойлын цаас", stock: 5, bases: ["1"], vars: [{ label: "15 ширхэгтэй", price: 8000 }] },
+  { id: 2, name: "2. 00 цаас (18 ширхэгтэй)", desc: "18 ширхэгтэй нойлын цаас", stock: 5, bases: ["2"], vars: [{ label: "18 ширхэгтэй", price: 16000 }] },
+  { id: 3, name: "3. 00 цаас (24 ширхэгтэй)", desc: "24 ширхэгтэй нойлын цаас", stock: 5, bases: ["3"], vars: [{ label: "24 ширхэгтэй", price: 19000 }] },
+  { id: 4, name: "4. 1600-тай цаасан салфетка", desc: "1600 ширхэгтэй цаасан салфетка", stock: 10, bases: ["4"], vars: [{ label: "1600-тай", price: 8000 }] },
+  { id: 5, name: "5. Нойтон салфетка", desc: "Өдөр тутмын хэрэглээний нойтон салфетка", stock: 10, bases: ["5"], vars: [{ label: "1 уут", price: 4500 }] },
+  { id: 6, name: "6. Гал тогооны салфетка", desc: "Гал тогооны зориулалтын салфетка", stock: 10, bases: ["6"], vars: [{ label: "1 уут", price: 4500 }] },
+  { id: 7, name: "7. Шалны нэг удаагийн салфетка", desc: "Шал арчих нэг удаагийн салфетка", stock: 10, bases: ["7"], vars: [{ label: "1 уут", price: 6000 }] },
+  { id: 8, name: "8. Гэрийн табчик", desc: "Цайвар / цэнхэр / улаан өнгө, размерын сонголттой", stock: 10, bases: ["8-1", "8-2", "8-3"], sizes: ["35/36", "37/38", "39/40", "40/41"], vars: [
+    { label: "Цайвар", price: 14000, slide: 0 },
+    { label: "Цэнхэр", price: 14000, slide: 1 },
+    { label: "Улаан", price: 14000, slide: 2 }
+  ]},
+  { id: 9, name: "9. Тэмээний ноосон хөнжил", desc: "1 хүнийх болон 2 хүнийх", stock: 5, bases: ["9"], vars: [
+    { label: "1 хүнийх", price: 45000 },
+    { label: "2 хүнийх", price: 55000 }
+  ]},
+  { id: 10, name: "10. Хөвөнтэй хөнжил", desc: "1 хүнийх болон 2 хүнийх", stock: 5, bases: ["10"], vars: [
+    { label: "1 хүнийх", price: 45000 },
+    { label: "2 хүнийх", price: 60000 }
+  ]},
+  { id: 11, name: "11. Синтофон хөнжил", desc: "1 хүнийх болон 2 хүнийх", stock: 5, bases: ["11"], vars: [
+    { label: "1 хүнийх", price: 40000 },
+    { label: "2 хүнийх", price: 50000 }
+  ]},
+  { id: 12, name: "12. 20 ширхэгтэй тасалдаг алчуур", desc: "20 ширхэгтэй тасалдаг алчуур", stock: 10, bases: ["12-1", "12-2", "12-3"], vars: [
+    { label: "20 ширхэгтэй (1)", price: 8000, slide: 0 },
+    { label: "20 ширхэгтэй (2)", price: 8000, slide: 1 },
+    { label: "20 ширхэгтэй (3)", price: 8000, slide: 2 }
+  ]},
+  { id: 13, name: "13. Нүүр гарын алчуур", desc: "Нүүр гарын алчуур", stock: 10, bases: ["13"], vars: [{ label: "1 ширхэг", price: 8000 }] },
+  { id: 14, name: "14. Суултуур ариутгагч", desc: "Суултуур ариутгагч", stock: 10, bases: ["14"], vars: [{ label: "1 ширхэг", price: 4000 }] },
+  { id: 15, name: "15. 1 удаагийн улавч /50ш/", desc: "1 удаагийн улавч 50 ширхэг", stock: 10, bases: ["15"], vars: [{ label: "50 ширхэг", price: 6500 }] },
+  { id: 16, name: "16. Хогны уут /бариултай/ 45х50см", desc: "Бариултай хогны уут 45х50см, ширхэгийн үнэ", stock: 20, bases: ["16"], vars: [{ label: "1 ширхэг (45х50см)", price: 1700 }] }
+];
+
+var EXTS = [".jpg", ".jpeg", ".png", ".webp", ".jpg.jpg", ".JPG", ".JPEG", ".PNG"];
+var slideMap = {};
+var varMap = {};
+var sizeMap = {};
+var cart = [];
+
+for (var i = 0; i < ITEMS.length; i++) {
+  slideMap[ITEMS[i].id] = 0;
+  varMap[ITEMS[i].id] = 0;
+  sizeMap[ITEMS[i].id] = 0;
+}
+
+function money(n) {
+  return Number(n || 0).toLocaleString("en-US") + "₮";
+}
+
+function findItem(id) {
+  for (var i = 0; i < ITEMS.length; i++) {
+    if (ITEMS[i].id === id) return ITEMS[i];
+  }
+  return null;
+}
+
+function setImgWithFallback(imgEl, baseName) {
+  if (!imgEl || !baseName) return;
+  var idx = 0;
+  imgEl.onerror = function() {
+    idx = idx + 1;
+    if (idx < EXTS.length) {
+      imgEl.src = baseName + EXTS[idx];
+    } else {
+      imgEl.onerror = null;
+      imgEl.style.background = "#cbd5e1";
+    }
+  };
+  imgEl.src = baseName + EXTS[0];
+}
+
+function moveSlide(id, step) {
+  var item = findItem(id);
+  if (!item) return;
+  var len = item.bases.length;
+  slideMap[id] = (slideMap[id] + step + len) % len;
+  setImgWithFallback(document.getElementById("pic-" + id), item.bases[slideMap[id]]);
+}
+
+function changeVar(id, sel) {
+  var idx = parseInt(sel.value, 10) || 0;
+  varMap[id] = idx;
+  var item = findItem(id);
+  if (!item) return;
+  var v = item.vars[idx];
+  var pr = document.getElementById("pr-" + id);
+  if (pr) pr.innerHTML = money(v.price);
+  if (typeof v.slide === "number") {
+    slideMap[id] = v.slide;
+    setImgWithFallback(document.getElementById("pic-" + id), item.bases[v.slide]);
+  }
+}
+
+function changeSize(id, sel) {
+  sizeMap[id] = parseInt(sel.value, 10) || 0;
+}
+
+function drawList() {
+  var grid = document.getElementById("listGrid");
+  if (!grid) return;
+  var qEl = document.getElementById("qInput");
+  var q = qEl ? qEl.value.toLowerCase().trim() : "";
+  var html = "";
+  var shown = [];
+
+  for (var i = 0; i < ITEMS.length; i++) {
+    var p = ITEMS[i];
+    if (q && p.name.toLowerCase().indexOf(q) === -1 && p.desc.toLowerCase().indexOf(q) === -1) {
+      continue;
+    }
+    var vIdx = varMap[p.id] || 0;
+    var activeV = p.vars[vIdx];
+    var sIdx = slideMap[p.id] || 0;
+    shown.push({ id: p.id, base: p.bases[sIdx] });
+
+    var arrows = "";
+    if (p.bases.length > 1) {
+      arrows = '<button type="button" class="nav-btn prev-btn" onclick="moveSlide(' + p.id + ', -1)">&lsaquo;</button>' +
+               '<button type="button" class="nav-btn next-btn" onclick="moveSlide(' + p.id + ', 1)">&rsaquo;</button>';
+    }
+
+    var varBox = "";
+    if (p.vars.length > 1) {
+      var opts = "";
+      for (var j = 0; j < p.vars.length; j++) {
+        var selAttr = j === vIdx ? " selected" : "";
+        opts += '<option value="' + j + '"' + selAttr + '>' + p.vars[j].label + ' - ' + money(p.vars[j].price) + '</option>';
+      }
+      varBox = '<select class="variant" onchange="changeVar(' + p.id + ', this)">' + opts + '</select>';
+    } else {
+      varBox = '<div style="font-size:12px;color:#475569;margin-bottom:8px;">Сонголт: ' + activeV.label + '</div>';
+    }
+
+    var sizeBox = "";
+    if (p.sizes && p.sizes.length > 0) {
+      var szIdx = sizeMap[p.id] || 0;
+      var szOpts = "";
+      for (var m = 0; m < p.sizes.length; m++) {
+        var szSel = m === szIdx ? " selected" : "";
+        szOpts += '<option value="' + m + '"' + szSel + '>Размер: ' + p.sizes[m] + '</option>';
+      }
+      sizeBox = '<select class="variant" onchange="changeSize(' + p.id + ', this)">' + szOpts + '</select>';
+    }
+
+    var stk = Number(p.stock || 0);
+    var stockHtml = stk > 0
+      ? '<div class="stock-txt">Үлдэгдэл: ' + stk + ' ш</div>'
+      : '<div class="stock-txt stock-out">Дууссан</div>';
+    var btnAttr = stk <= 0 ? ' disabled' : '';
+
+    html += '<div class="card">' +
+            '<div class="img-box">' +
+              '<img id="pic-' + p.id + '" src="" alt="' + p.name + '">' +
+              arrows +
+            '</div>' +
+            '<div class="card-body">' +
+              '<div class="title">' + p.name + '</div>' +
+              '<div class="desc">' + p.desc + '</div>' +
+              stockHtml +
+              varBox +
+              sizeBox +
+              '<div class="bottom-row">' +
+                '<span class="price" id="pr-' + p.id + '">' + money(activeV.price) + '</span>' +
+                '<button type="button" class="add-btn"' + btnAttr + ' onclick="addItem(' + p.id + ')">+ Сагслах</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+  }
+
+  grid.innerHTML = html;
+
+  for (var k = 0; k < shown.length; k++) {
+    setImgWithFallback(document.getElementById("pic-" + shown[k].id), shown[k].base);
+  }
+}
+
+function addItem(id) {
+  var p = findItem(id);
+  if (!p) return;
+  var stk = Number(p.stock || 0);
+  if (stk <= 0) {
+    alert("Уучлаарай, энэ бараа дууссан байна.");
+    return;
+  }
+
+  var vIdx = varMap[id] || 0;
+  var v = p.vars[vIdx];
+  var szIdx = sizeMap[id] || 0;
+  var szTxt = (p.sizes && p.sizes.length > 0) ? p.sizes[szIdx] : "";
+  var fullLabel = szTxt ? (v.label + ", " + szTxt) : v.label;
+  var key = id + "" + vIdx + "" + szIdx;
+
+  for (var i = 0; i < cart.length; i++) {
+    if (cart[i].key === key) {
+      if (cart[i].qty >= stk) {
+        alert("Үлдэгдлийн тоо хэтэрсэн байна (Үлдэгдэл: " + stk + " ш).");
+        return;
+      }
+      cart[i].qty += 1;
+      refreshBar();
+      return;
+    }
+  }
+  cart.push({ key: key, itemId: id, name: p.name, label: fullLabel, price: v.price, qty: 1 });
+  refreshBar();
+}
+
+function stepQty(key, d) {
+  for (var i = 0; i < cart.length; i++) {
+    if (cart[i].key === key) {
+      var p = findItem(cart[i].itemId);
+      var stk = p ? Number(p.stock || 0) : 9999;
+      if (d > 0 && cart[i].qty + d > stk) {
+        alert("Үлдэгдлийн тоо хэтэрсэн байна (Үлдэгдэл: " + stk + " ш).");
+        return;
+      }
+      cart[i].qty += d;
+      if (cart[i].qty <= 0) cart.splice(i, 1);
+      break;
+    }
+  }
+  refreshBar();
+  drawCart();
+}
+
+function goodsSum() {
+  var s = 0;
+  for (var i = 0; i < cart.length; i++) {
+    s += cart[i].price * cart[i].qty;
+  }
+  return s;
+}
+
+function delivSum(sub) {
+  if (sub === 0) return 0;
+  var z = document.getElementById("zSelect").value;
+  if (z === "pickup") return 0;
+  if (z === "A") return sub >= 30000 ? 0 : 3000;
+  if (z === "B") return sub >= 80000 ? 0 : 8000;
+  return 0;
+}
+
+function refreshBar() {
+  var cnt = 0;
+  for (var i = 0; i < cart.length; i++) cnt += cart[i].qty;
+  document.getElementById("cCount").innerHTML = cnt;
+  document.getElementById("cSum").innerHTML = money(goodsSum());
+}
+
+function drawCart() {
+  var box = document.getElementById("cartList");
+  if (cart.length === 0) {
+    box.innerHTML = '<p style="text-align:center;color:#64748b;">Таны сагс хоосон байна.</p>';
+    calcTotals();
+    return;
+  }
+  var h = "";
+  for (var i = 0; i < cart.length; i++) {
+    var it = cart[i];
+    h += '<div class="cart-row">' +
+         '<div><b>' + it.name + '</b><br><small>' + it.label + ' - ' + money(it.price) + '</small></div>' +
+         '<div class="qty-box">' +
+           '<button type="button" onclick="stepQty(\'' + it.key + '\', -1)">-</button> ' +
+           '<span>' + it.qty + '</span> ' +
+           '<button type="button" onclick="stepQty(\'' + it.key + '\', 1)">+</button>' +
+         '</div>' +
+       '</div>';
+  }
+  box.innerHTML = h;
+  calcTotals();
+}
+
+function calcTotals() {
+  var g = goodsSum();
+  var d = delivSum(g);
+  document.getElementById("tGoods").innerHTML = money(g);
+  document.getElementById("tDeliv").innerHTML = money(d);
+  document.getElementById("tGrand").innerHTML = money(g + d);
+}
+
+function openCart() {
+  drawCart();
+  document.getElementById("cartModal").className = "modal-bg show";
+}
+
+function closeCart() {
+  document.getElementById("cartModal").className = "modal-bg";
+}
+
+function makeText() {
+  if (cart.length === 0) {
+    alert("Эхлээд сагсандаа бараа нэмнэ үү.");
+    return "";
+  }
+  var phone = document.getElementById("pInput").value;
+  var addr = document.getElementById("aInput").value;
+  var zEl = document.getElementById("zSelect");
+  var zTxt = zEl.options[zEl.selectedIndex].text;
+  var g = goodsSum();
+  var d = delivSum(g);
+  var t = "ШИНЭ ЗАХИАЛГА - Цэцэг хоум шоп - Увс\n\n";
+  for (var i = 0; i < cart.length; i++) {
+    t += (i + 1) + ". " + cart[i].name + " (" + cart[i].label + ") x " + cart[i].qty + " = " + money(cart[i].price * cart[i].qty) + "\n";
+  }
+  t += "\nБарааны дүн: " + money(g);
+  t += "\nХүргэлт: " + zTxt + " (" + money(d) + ")";
+  t += "\nНИЙТ ТӨЛӨХ: " + money(g + d);
+  t += "\nУтас: " + phone;
+  t += "\nХаяг: " + addr;
+  return t;
+}
+
+function copyOrder() {
+  var txt = makeText();
+  if (!txt) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt);
+  }
+  alert("Захиалгын мэдээлэл хуулагдлаа:\n\n" + txt);
+}
+
+function goMessenger() {
+  var txt = makeText();
+  if (!txt) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt);
+  }
+  window.open("https://m.me/", "_blank");
+}
+
+drawList();
+</script>
+</body>
+</html>
