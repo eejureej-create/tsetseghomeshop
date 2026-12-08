@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tsetseg Home Shop - Uvs</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0 0 90px 0;
+    font-family: Arial, sans-serif;
+    background: #f8fafc;
+    color: #1e293b;
+  }
+  .header {
+    background: #be185d;
+    color: #ffffff;
+    padding: 16px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 20px;
+  }
+  .header p {
+    margin: 4px 0 0 0;
+    font-size: 13px;
+  }
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  .banner {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #9f1239;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .search {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    font-size: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    background: #ffffff;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .img-box {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    background: #e2e8f0;
+    overflow: hidden;
+  }
+  .img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.55);
+    color: #ffffff;
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  .prev-btn { left: 8px; }
+  .next-btn { right: 8px; }
+  .card-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .title {
+    font-weight: bold;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .desc {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 10px;
+    line-height: 1.35;
+  }
+  select.variant {
+    width: 100%;
+    padding: 7px;
+    font-size: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    background: #f8fafc;
+  }
+  .bottom-row {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px solid #f1f5f9;
+  }
+  .price {
+    font-weight: bold;
+    color: #be185d;
+    font-size: 15px;
+  }
+  .add-btn {
+    background: #be185d;
+    color: #ffffff;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+  }
+  .cart-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+  }
+  .cart-open {
+    background: #db2777;
+    color: #ffffff;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .modal-bg {
+    display: none;
+    position: fixed;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+  }
+  .modal-bg.show {
+    display: flex;
+  }
+  .modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 500px;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+  .modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .close-x {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+  }
+  .cart-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 8px;
+  }
+  .qty-box button {
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+  }
+  .field {
+    margin-top: 10px;
+  }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  .totals {
+    background: #f8fafc;
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .totals div {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .totals .grand {
+    font-weight: bold;
+    color: #be185d;
+    border-top: 1px solid #cbd5e1;
+    padding-top: 6px;
+    margin-bottom: 0;
+  }
+  .btn-green {
+    width: 100%;
+    background: #16a34a;
+    color: #ffffff;
+    border: none;
+    padding: 11px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+  .btn-blue {
+    width: 100%;
+    background: #0284c7;
+    color: #ffffff;
+    border: none;
+    padding: 11px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Tsetseg Home Shop - Uvs</h1>
+  <p>Shoniin zakh (Brilliant delguuriin esreg tald) - Online zakhialga</p>
+</div>
+
+<div class="wrap">
+  <div class="banner">
+    <b>Ulaangom khot dotorkh khurgelt:</b><br>
+    - A bus: 3,000 togrog (50,000 togrog-s deesh UNEGUI)<br>
+    - B bus: 4,000 togrog (70,000 togrog-s deesh UNEGUI)<br>
+    - Chandmani 3-5 buudal: 5,000 togrog (100,000 togrog-s deesh UNEGUI)
+  </div>
+
+  <input type="text" id="qInput" class="search" placeholder="Baraanii nerer khaikh..." onkeyup="drawList()">
+
+  <div class="grid" id="listGrid"></div>
+</div>
+
+<div class="cart-bar">
+  <div>Sagsand: <b id="cCount">0</b> sh | Niit: <b id="cSum">0 togrog</b></div>
+  <button class="cart-open" onclick="openCart()">Sags kharakh</button>
+</div>
+
+<div class="modal-bg" id="cartModal">
+  <div class="modal-card">
+    <div class="modal-top">
+      <b>Tany zakhialga</b>
+      <button class="close-x" onclick="closeCart()">x</button>
+    </div>
+
+    <div id="cartList"></div>
+
+    <div class="field">
+      <label>Khurgeltiin bus:</label>
+      <select id="zSelect" onchange="calcTotals()">
+        <option value="pickup">Delguurees ooroo ochij avna (0 togrog)</option>
+        <option value="A">A bus (3,000 togrog | 50k+ unegui)</option>
+        <option value="B">B bus (4,000 togrog | 70k+ unegui)</option>
+        <option value="C">Chandmani 3-5 buudal (5,000 togrog | 100k+ unegui)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Utasny dugaar:</label>
+      <input type="text" id="pInput" placeholder="Jishee: 9911XXXX">
+    </div>
+
+    <div class="field">
+      <label>Khayaq:</label>
+      <textarea id="aInput" rows="2" placeholder="Bair, toot, gudamj..."></textarea>
+    </div>
+
+    <div class="totals">
+      <div><span>Baraanii dun:</span><span id="tGoods">0 togrog</span></div>
+      <div><span>Khurgelt:</span><span id="tDeliv">0 togrog</span></div>
+      <div class="grand"><span>Niit tolooh:</span><span id="tGrand">0 togrog</span></div>
+    </div>
+
+    <button class="btn-green" onclick="copyOrder()">Zakhialgiin medeelel khuulakh</button>
+    <button class="btn-blue" onclick="goMessenger()">Messenger-eer ilgeekh</button>
+  </div>
+</div>
+
+<script>
+var ITEMS = [
+  { id: 1, name: "1. Oo-iin tsaas (1 boodol)", desc: "4 davkhar ariun tsevriin tsaas", imgs: ["1.jpg"], vars: [{ label: "1 boodol", price: 12000 }] },
+  { id: 2, name: "2. 00-iin tsaas (Tom oroomog)", desc: "Nygt oroomog tsaas", imgs: ["2.jpg"], vars: [{ label: "1 bagts", price: 15000 }] },
+  { id: 3, name: "3. Khuurai salfetka", desc: "Odor tutmyn salfetka", imgs: ["3.jpg"], vars: [{ label: "1 bagts", price: 8500 }] },
+  { id: 4, name: "4. Olgodog tsaasan salfetka (1600 sh)", desc: "1600 shir khegtei tsaasan salfetka", imgs: ["4.jpg"], vars: [{ label: "1 uut (1600 sh)", price: 6500 }] },
+  { id: 5, name: "5. Noiton salfetka (80 sh)", desc: "Tagtai noiton salfetka", imgs: ["5.jpg"], vars: [{ label: "1 uut (80 sh)", price: 3500 }] },
+  { id: 6, name: "6. Gal togoonii salfetka", desc: "Tos arilgagch salfetka", imgs: ["6.jpg"], vars: [{ label: "1 uut", price: 4500 }] },
+  { id: 7, name: "7. Shalny noiton salfetka (20 sh)", desc: "Shuurund uglakh salfetka", imgs: ["7.jpg"], vars: [{ label: "1 uut (20 sh)", price: 5000 }] },
+  { id: 8, name: "8. Geriin tabchik", desc: "Ungunii songolttoi geriintabchik", imgs: ["8-1.jpg", "8-2.jpg", "8-3.jpg"], vars: [
+    { label: "Tsaivar unga", price: 12000, slide: 0 },
+    { label: "Tsenkher unga", price: 12000, slide: 1 },
+    { label: "Ulaan unga", price: 12000, slide: 2 }
+  ]},
+  { id: 9, name: "9. Temeenii nooson khonjil", desc: "Dulaakhan nooson khonjil", imgs: ["9.jpg"], vars: [
+    { label: "1 khuniikh", price: 65000 },
+    { label: "2 khuniikh", price: 85000 }
+  ]},
+  { id: 10, name: "10. Khovontei khonjil", desc: "Dorvoljin kheetei khonjil", imgs: ["10.jpg"], vars: [
+    { label: "1 khuniikh", price: 45000 },
+    { label: "2 khuniikh", price: 60000 }
+  ]},
+  { id: 11, name: "11. Sintofon khonjil", desc: "Tsetsegtei khonjil", imgs: ["11.jpg"], vars: [
+    { label: "1 khuniikh", price: 35000 },
+    { label: "2 khuniikh", price: 48000 }
+  ]},
+  { id: 12, name: "12. Tasaldag alchuur (20 sh)", desc: "Dakhin khereglex bolomjtoi alchuur", imgs: ["12-1.jpg", "12-2.jpg", "12-3.jpg"], vars: [
+    { label: "Engiin bagts", price: 4500, slide: 0 },
+    { label: "Tsaivar bagts", price: 4500, slide: 1 },
+    { label: "Kheetei bagts", price: 5000, slide: 2 }
+  ]},
+  { id: 13, name: "13. Nuur garyn alchuur", desc: "Khovon daavuun alchuur", imgs: ["13.jpg"], vars: [{ label: "1 shirkheg", price: 6500 }] },
+  { id: 14, name: "14. Oo-iin tseverlegch shakhamal", desc: "Uner daragch shakhamal (4 sh)", imgs: ["14.jpg"], vars: [{ label: "1 boodol", price: 3500 }] },
+  { id: 15, name: "15. Gutlyn ulavch / bakhil (50 sh)", desc: "Neg udaagiin bakhil", imgs: ["15.jpg"], vars: [{ label: "1 uut (50 sh)", price: 5500 }] },
+  { id: 16, name: "16. Oroomog khogiin uut", desc: "Olon ungiin khogiin uut", imgs: ["16.jpg"], vars: [{ label: "1 oroomog", price: 2500 }] }
+];
+
+var slideMap = {};
+var varMap = {};
+var cart = [];
+
+for (var i = 0; i < ITEMS.length; i++) {
+  slideMap[ITEMS[i].id] = 0;
+  varMap[ITEMS[i].id] = 0;
+}
+
+function money(n) {
+  return Number(n || 0).toLocaleString("en-US") + " togrog";
+}
+
+function findItem(id) {
+  for (var i = 0; i < ITEMS.length; i++) {
+    if (ITEMS[i].id === id) return ITEMS[i];
+  }
+  return null;
+}
+
+function moveSlide(id, step) {
+  var item = findItem(id);
+  if (!item) return;
+  var len = item.imgs.length;
+  slideMap[id] = (slideMap[id] + step + len) % len;
+  var img = document.getElementById("pic-" + id);
+  if (img) img.src = item.imgs[slideMap[id]];
+}
+
+function changeVar(id, sel) {
+  var idx = parseInt(sel.value, 10) || 0;
+  varMap[id] = idx;
+  var item = findItem(id);
+  if (!item) return;
+  var v = item.vars[idx];
+  var pr = document.getElementById("pr-" + id);
+  if (pr) pr.innerHTML = money(v.price);
+  if (typeof v.slide === "number") {
+    slideMap[id] = v.slide;
+    var img = document.getElementById("pic-" + id);
+    if (img) img.src = item.imgs[v.slide];
+  }
+}
+
+function drawList() {
+  var grid = document.getElementById("listGrid");
+  var qEl = document.getElementById("qInput");
+  var q = qEl ? qEl.value.toLowerCase().replace(/^\s+|\s+$/g, "") : "";
+  var html = "";
+
+  for (var i = 0; i < ITEMS.length; i++) {
+    var p = ITEMS[i];
+    if (q && p.name.toLowerCase().indexOf(q) === -1 && p.desc.toLowerCase().indexOf(q) === -1) {
+      continue;
+    }
+    var vIdx = varMap[p.id] || 0;
+    var activeV = p.vars[vIdx];
+    var sIdx = slideMap[p.id] || 0;
+
+    var arrows = "";
+    if (p.imgs.length > 1) {
+      arrows = '<button class="nav-btn prev-btn" onclick="moveSlide(' + p.id + ', -1)">&lt;</button>' +
+               '<button class="nav-btn next-btn" onclick="moveSlide(' + p.id + ', 1)">&gt;</button>';
+    }
+
+    var varBox = "";
+    if (p.vars.length > 1) {
+      var opts = "";
+      for (var j = 0; j < p.vars.length; j++) {
+        var selAttr = j === vIdx ? " selected" : "";
+        opts += '<option value="' + j + '"' + selAttr + '>' + p.vars[j].label + ' - ' + money(p.vars[j].price) + '</option>';
+      }
+      varBox = '<select class="variant" onchange="changeVar(' + p.id + ', this)">' + opts + '</select>';
+    } else {
+      varBox = '<div style="font-size:12px;color:#475569;margin-bottom:8px;">Songolt: ' + activeV.label + '</div>';
+    }
+
+    html += '<div class="card">' +
+            '<div class="img-box">' +
+              '<img id="pic-' + p.id + '" src="' + p.imgs[sIdx] + '" alt="' + p.name + '">' +
+              arrows +
+            '</div>' +
+            '<div class="card-body">' +
+              '<div class="title">' + p.name + '</div>' +
+              '<div class="desc">' + p.desc + '</div>' +
+              varBox +
+              '<div class="bottom-row">' +
+                '<span class="price" id="pr-' + p.id + '">' + money(activeV.price) + '</span>' +
+                '<button class="add-btn" onclick="addItem(' + p.id + ')">+ Sagslaх</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+  }
+
+  grid.innerHTML = html;
+}
+
+function addItem(id) {
+  var p = findItem(id);
+  if (!p) return;
+  var vIdx = varMap[id] || 0;
+  var v = p.vars[vIdx];
+  var key = id + "_" + vIdx;
+
+  for (var i = 0; i < cart.length; i++) {
+    if (cart[i].key === key) {
+      cart[i].qty += 1;
+      refreshBar();
+      return;
+    }
+  }
+  cart.push({ key: key, name: p.name, label: v.label, price: v.price, qty: 1 });
+  refreshBar();
+}
+
+function stepQty(key, d) {
+  for (var i = 0; i < cart.length; i++) {
+    if (cart[i].key === key) {
+      cart[i].qty += d;
+      if (cart[i].qty <= 0) cart.splice(i, 1);
+      break;
+    }
+  }
+  refreshBar();
+  drawCart();
+}
+
+function goodsSum() {
+  var s = 0;
+  for (var i = 0; i < cart.length; i++) {
+    s += cart[i].price * cart[i].qty;
+  }
+  return s;
+}
+
+function delivSum(sub) {
+  if (sub === 0) return 0;
+  var z = document.getElementById("zSelect").value;
+  if (z === "pickup") return 0;
+  if (z === "A") return sub >= 50000 ? 0 : 3000;
+  if (z === "B") return sub >= 70000 ? 0 : 4000;
+  if (z === "C") return sub >= 100000 ? 0 : 5000;
+  return 0;
+}
+
+function refreshBar() {
+  var cnt = 0;
+  for (var i = 0; i < cart.length; i++) cnt += cart[i].qty;
+  document.getElementById("cCount").innerHTML = cnt;
+  document.getElementById("cSum").innerHTML = money(goodsSum());
+}
+
+function drawCart() {
+  var box = document.getElementById("cartList");
+  if (cart.length === 0) {
+    box.innerHTML = '<p style="text-align:center;color:#64748b;">Sags khooson baina.</p>';
+    calcTotals();
+    return;
+  }
+  var h = "";
+  for (var i = 0; i < cart.length; i++) {
+    var it = cart[i];
+    h += '<div class="cart-row">' +
+         '<div><b>' + it.name + '</b><br><small>' + it.label + ' - ' + money(it.price) + '</small></div>' +
+         '<div class="qty-box">' +
+           '<button onclick="stepQty(\'' + it.key + '\', -1)">-</button> ' +
+           '<span>' + it.qty + '</span> ' +
+           '<button onclick="stepQty(\'' + it.key + '\', 1)">+</button>' +
+         '</div>' +
+       '</div>';
+  }
+  box.innerHTML = h;
+  calcTotals();
+}
+
+function calcTotals() {
+  var g = goodsSum();
+  var d = delivSum(g);
+  document.getElementById("tGoods").innerHTML = money(g);
+  document.getElementById("tDeliv").innerHTML = money(d);
+  document.getElementById("tGrand").innerHTML = money(g + d);
+}
+
+function openCart() {
+  drawCart();
+  document.getElementById("cartModal").className = "modal-bg show";
+}
+
+function closeCart() {
+  document.getElementById("cartModal").className = "modal-bg";
+}
+
+function makeText() {
+  if (cart.length === 0) {
+    alert("Ekhleed sagsandaa baraa nemne uu.");
+    return "";
+  }
+  var phone = document.getElementById("pInput").value;
+  var addr = document.getElementById("aInput").value;
+  var zEl = document.getElementById("zSelect");
+  var zTxt = zEl.options[zEl.selectedIndex].text;
+  var g = goodsSum();
+  var d = delivSum(g);
+  var t = "SHINE ZAKHIALGA - Tsetseg Home Shop Uvs\n\n";
+  for (var i = 0; i < cart.length; i++) {
+    t += (i + 1) + ". " + cart[i].name + " (" + cart[i].label + ") x " + cart[i].qty + " = " + money(cart[i].price * cart[i].qty) + "\n";
+  }
+  t += "\nBaraanii dun: " + money(g);
+  t += "\nKhurgelt: " + zTxt + " (" + money(d) + ")";
+  t += "\nNIIT TOLOOKH: " + money(g + d);
+  t += "\nUtas: " + phone;
+  t += "\nKhayaq: " + addr;
+  return t;
+}
+
+function copyOrder() {
+  var txt = makeText();
+  if (!txt) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt);
+  }
+  alert("Zakhialgiin medeelel khuulagdlaa:\n\n" + txt);
+}
+
+function goMessenger() {
+  var txt = makeText();
+  if (!txt) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt);
+  }
+  window.open("https://m.me/", "_blank");
+}
+
+drawList();
+</script>
+</body>
+</html>
